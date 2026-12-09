@@ -268,11 +268,13 @@ def _check_mainnet_one(fund_file, spend_file):
 
 
 # ---------------------------------------------------------------- the P2WSH lock
-def _p2wsh_lock(level, test=False, pins=False):
+def _p2wsh_lock(level, test=False, pins=False, profile="standard"):
     """SegWit PQSB's lock, with tags over groups, at a level of p2wsh_tags.LEVELS. pins=True: the earlier lock with
     pins at that level of p2wsh_pins.LEVELS, for a demo on regtest that such a lock is still spent."""
+    if profile != 'standard' and (pins or int(level) != 80):
+        sys.exit('compact-88 requires the level-80 tagged SegWit lock')
     if pins: return p2wsh_pins.PinLock.level(int(level), test=test)
-    return p2wsh_tags.TagLock.level(int(level), test=test)
+    return p2wsh_tags.TagLock.level(int(level), test=test, profile=profile)
 
 
 def _p2wsh_words(lock):
@@ -292,7 +294,7 @@ def cmd_p2wsh_new(a):
     if os.path.exists(a.file): sys.exit(f'{a.file} exists: one file a lock, and a lock is funded once')
     if a.test_limits and a.network == 'main': sys.exit('--test-limits gives almost no security: not on mainnet')
     _require_mainnet_verifier(a.network)
-    lock = _p2wsh_lock(a.level, test=a.test_limits)
+    lock = _p2wsh_lock(a.level, test=a.test_limits, profile=a.profile)
     _write_secret(a.file, p2wsh_tags.to_json(lock, a.network))
     print(f'{a.file}: {lock.n} commitments, {_p2wsh_words(lock)}, {len(lock.script):,} bytes, {lock.ops()} operations, limits {list(lock.D)}')
     print(f'fund once: {p2wsh_address(a.network, lock.script)}')
@@ -424,7 +426,11 @@ def _build_p2wsh_spend(a, d):
     _p2wsh_coin(a, lock)
     pair = _pair(a)
     outs = pay_outputs(a.to, a.amount, a.fee, d['network'], own=(b'\x00\x20' + hashlib.sha256(lock.script).digest(),))
-    most = lock.spend_vsize([s for _, s in outs]) if hasattr(lock, 'spend_vsize') else 0   # before the search, which can be long
+    sizes = lock.spend_sizes([script for _, script in outs])
+    budget = getattr(a, 'max_bytes', None)
+    if budget is not None and sizes['raw_bytes'] > budget:
+        sys.exit(f"raw size ceiling {sizes['raw_bytes']} bytes exceeds --max-bytes {budget}")
+    most = sizes['vbytes']
     if a.fee < most - 1 and not a.low_fee: sys.exit(_low_fee(a.fee, most))
     if len(outs) > 1: print(f'paying {len(outs)} outputs: ' + ', '.join(f'{v:,} sats' for v, _ in outs) + f'; fee {a.fee:,}')
     tx = p2wsh_build_spend(lock, d['network'], a.outpoint, a.amount, outs, a.fee, 'python' if a.python else a.solver, pair=pair)
@@ -434,6 +440,10 @@ def _build_p2wsh_spend(a, d):
           f'relay rules: {model.p2wsh_relay_rules(tx.inputs[0].witness) or "all hold"}; vsize {tx.vsize():,}')
     if d['network'] == 'main' and c is not True: sys.exit('mainnet spend requires funding and a passing consensus verifier')
     if not good or c is False: sys.exit('not written: a check refused it')
+    actual = len(tx.serialize())
+    if actual > sizes['raw_bytes'] or tx.weight() > sizes['weight']:
+        sys.exit('serialized spend exceeded the pre-sign size estimate')
+    print(f"{actual} raw bytes, {tx.weight()} weight units, {tx.vsize()} vB for {len(outs)} outputs")
     if a.fee < tx.vsize() and not a.low_fee: sys.exit(_low_fee(a.fee, tx.vsize()))
     return tx
 
@@ -442,7 +452,7 @@ def _build_p2wsh_spend(a, d):
 def cmd_p2wsh_demo(a):
     pair = _pair(a)
     if a.pins and a.level not in map(str, p2wsh_pins.LEVELS): sys.exit(f'the earlier lock with pins has no level {a.level}')
-    lock = _p2wsh_lock(a.level, test=not a.real, pins=a.pins)
+    lock = _p2wsh_lock(a.level, test=not a.real, pins=a.pins, profile=a.profile)
     print(f'lock: {"the earlier lock with pins, " if a.pins else ""}level {a.level}, {lock.n} commitments, {_p2wsh_words(lock)}, '
           f'lengths {list(lock.D)}{"" if a.real else " (test limits)"}, {len(lock.script):,} bytes, {lock.ops()} operations')
     node = check.Node()
@@ -488,7 +498,9 @@ def _lengths(D, n):
 
 def _new_legacy(a):
     if a.level not in LEGACY_LEVELS: sys.exit(f'the levels are {", ".join(LEGACY_LEVELS)}')
-    return legacy_four.Lock.level(int(a.level), _lengths(a.D, 4) if a.D else None)
+    if a.profile != 'standard' and int(a.level) != 124:
+        sys.exit('compact Legacy profiles require level 124')
+    return legacy_four.Lock.level(int(a.level), _lengths(a.D, 4) if a.D else None, profile=a.profile)
 
 
 def _load_legacy(d):
@@ -838,6 +850,7 @@ def main(argv=None):
     s.add_argument('--test-limits', action='store_true', help='every position at 59 bytes: for tests only')
     s.add_argument('--level', choices=P2WSH_LEVELS, default='80',
                    help='the forger\'s bound, in bits (see the README)')
+    s.add_argument('--profile', choices=('standard', 'compact-88'), default='standard')
     s = w.add_parser('spend'); s.add_argument('file'); s.add_argument('--outpoint', required=True)
     s.add_argument('--amount', type=int, required=True)
     s.add_argument('--to', action='append', required=True, metavar='ADDRESS[:SATS]',
@@ -845,6 +858,7 @@ def main(argv=None):
                         'fee. Give it once for each output: one of them, at most, without an amount')
     s.add_argument('--fee', type=int, required=True); s.add_argument('--solver'); s.add_argument('--python', action='store_true')
     s.add_argument('--funding', help='the funding transaction as hex, for a check by the consensus library')
+    s.add_argument('--max-bytes', type=int, help='require the pre-sign raw byte ceiling to fit this budget')
     s.add_argument('--low-fee', action='store_true', help='write a spend that pays under 1 sat/vB, which many nodes do not relay')
     _hybrid_flags(s)
     s = w.add_parser('demo'); s.add_argument('--python', action='store_true')
@@ -854,6 +868,7 @@ def main(argv=None):
     s.add_argument('--outputs', type=int, default=1, help='the spend pays this many addresses of the node, in equal parts')
     s.add_argument('--solver', help='the solver to search with; by default the one built in solver/')
     _hybrid_flags(s)
+    s.add_argument('--profile', choices=('standard', 'compact-88'), default='standard')
     s = w.add_parser('rate'); s.add_argument('--solver', help='the solver to measure; by default the one built in solver/')
     s.add_argument('--seconds', type=float, help='run for about this long in the solver; 4 by default')
     _hybrid_flags(s)
@@ -861,6 +876,7 @@ def main(argv=None):
     s = l.add_parser('new'); s.add_argument('file'); s.add_argument('--D', type=int, nargs='+')
     s.add_argument('--level', choices=LEGACY_LEVELS, default='124', help='the legacy lock with four components at this level (README)')
     s.add_argument('--network', default='main', choices=sorted(HRP))
+    s.add_argument('--profile', choices=('standard', 'compact-157', 'compact-110'), default='standard')
     s = l.add_parser('fundtx'); s.add_argument('file'); s.add_argument('--input', required=True)
     s.add_argument('--input-sats', type=int, required=True); s.add_argument('--value', type=int, required=True)
     s.add_argument('--change', required=True); s.add_argument('--fee', type=int, required=True)
@@ -887,6 +903,7 @@ def main(argv=None):
     s.add_argument('--solver', help='the solver to search with; by default the one built in solver/')
     s.add_argument('--python', action='store_true', help='search in Python on every core, not with the solver')
     _hybrid_flags(s, share=True)
+    s.add_argument('--profile', choices=('standard', 'compact-157', 'compact-110'), default='standard')
     s = sub.add_parser('scan', help='the explorer\'s scanner (docs/explorer.md)'); scan.add_arguments(s)
     a = p.parse_args(argv)
     table = {('count', None): cmd_count, ('check-mainnet', None): cmd_check_mainnet,

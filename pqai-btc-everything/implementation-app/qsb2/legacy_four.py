@@ -110,8 +110,13 @@ class Lock:
         return cls(D, t, vectors, xs, 1 + secrets.randbelow(N - 1))
 
     @classmethod
-    def level(cls, bits, D=None):
+    def level(cls, bits, D=None, *, profile="standard"):
         d, t, K, Ns = LEVELS[bits]
+        if profile != 'standard':
+            compact = {'compact-157': (157, (18, 20, 21, 21)), 'compact-110': (110, (13, 13, 14, 14))}
+            if bits != 124 or profile not in compact:
+                raise ValueError('compact Legacy profiles require level 124')
+            K, Ns = compact[profile]
         return cls.generate(D or d, t, K, Ns)
 
     # ---- the script

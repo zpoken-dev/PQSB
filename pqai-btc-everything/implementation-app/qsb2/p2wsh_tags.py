@@ -25,7 +25,6 @@ import math
 import random
 
 from . import ecc, p2wsh, p2wsh_pins, predicate as pr
-from .tx import outputs_size
 from .script import (push, num, encode_num, separators_after, OP_ROLL, OP_PICK, OP_HASH160, OP_EQUALVERIFY, OP_2DROP,
                      OP_DROP, OP_ADD, OP_2DUP, OP_3DUP, OP_RIPEMD160, OP_OVER, OP_SIZE, OP_CHECKSIGVERIFY,
                      OP_CODESEPARATOR, OP_CHECKSIG, OP_1)
@@ -60,7 +59,8 @@ DRAWS = {
     ('AlBllCllllf', '224', 113): (28816, 19032, 8149, 2410, 975, 323, 172, 123),
     ('AllBlClllllf', '424', 82): (5406, 293, 427, 420, 361, 288, 215, 590),
 }
-KEPT = {}                                                 # (schedule, joins, commitments, cap): the part kept
+# 8,000 draws of research/tagfirst/count.cc, seed 42, cap one (see docs/transaction-size-plan.md).
+KEPT = {('AllBlCllllf', '422', 88, 1): 1818 / 8000}                                                 # (schedule, joins, commitments, cap): the part kept
 
 
 def events(sched, sizes):
@@ -245,9 +245,13 @@ class TagLock(p2wsh.Lock):
         self.tags = [hashlib.sha256(o).digest() for o in self.openings]
 
     @classmethod
-    def level(cls, bits, test=False):
+    def level(cls, bits, test=False, *, profile="standard"):
         """A lock of LEVELS[bits]; test=True puts every position at 59 bytes, for tests only."""
         limits, n, sched, sizes, cap = LEVELS[bits]
+        if profile == 'compact-88' and bits == 80:
+            n = 88
+        elif profile != 'standard':
+            raise ValueError('compact-88 requires SegWit level 80')
         return cls.generate((59,) * len(limits) if test else limits, n, sched, sizes, cap)
 
     @classmethod
@@ -314,21 +318,14 @@ class TagLock(p2wsh.Lock):
         last = ecc.der(*ecc.sign(self.key, dig[-1]))
         return [last] + [self.tags[tags[g]] for g in sorted(tags)] + [x for g in reversed(groups) for x in g] + [self.script]
 
-    def spend_vsize(self, out_script):
-        """The most virtual bytes a spend can take that pays out_script, one script or a list of them, one output
-        each: every witness item at its
-        longest. T has its position's length, and only the last signature (71 to 73 bytes) and a position's number
-        (0 to 2 bytes) can be shorter, so a spend is a vB or two under this at most. About 1,180 with 8 positions
-        and a P2WPKH output, 1,065 with 9; 12 more for a P2WSH or Taproot output."""
-        most = self.n - 1 + max(e[3] for e in events(self.sched, self.sizes)[0])        # the largest number a position can have
-        items = [73] + [len(self.tags[0])] * self.groups
-        for i in range(self.h):
-            items += [self.D[i], 33, len(self.openings[0]), 33, len(encode_num(most))]
-        items.append(len(self.script))
-        size = lambda n: 1 if n < 253 else 3                               # a length's own bytes
-        witness = 2 + size(len(items)) + sum(size(n) + n for n in items)   # the marker and flag, the count, the items
-        base = 4 + 1 + 41 + outputs_size(out_script) + 4
-        return -(-(4 * base + witness) // 4)
+    def _witness_sizes(self):
+        longest = max(map(len, self.openings))
+        above_pool = max(event[3] for event in events(self.sched, self.sizes)[0])
+        index_width = len(encode_num(self.n - 1 + above_pool))
+        items = [73] + [32] * self.groups
+        for limit in self.D:
+            items.extend([limit, 33, longest, 33, index_width])
+        return items + [len(self.script)]
 
     # ---- figures
     def kept(self):
