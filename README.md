@@ -1,5 +1,13 @@
 # Practical Quantum Safe Bitcoin
 
+## Transaction sizes in the zpoken-dev fork
+
+The opt-in compact SegWit profile spent one vault to one P2WPKH recipient in **3,926 raw bytes (1,043 vB)**. Stock used 4,471 bytes (1,180 vB). With 28 recipients, the compact spend used **4,764 raw bytes (1,881 vB)** and relayed between two Bitcoin Core 32.1 regtest nodes. The same 28 payouts with an ordinary P2WPKH input used 947 vB. Compact signing requires about 11× more expected nonce trials than stock, and independent proof review of its 88-commitment layout remains open.
+
+The CLI supports a pre-sign raw-byte budget, multi-recipient payouts and two compact Legacy funding profiles. The benchmark report includes setup commands, signed transactions, the 41-fork comparison and release criteria. [Read the strategy and measurements](pqai-btc-everything/implementation-app/docs/transaction-size-plan.md) · [Inspect the signed vectors](pqai-btc-everything/implementation-app/docs/transaction-size-vectors.json)
+
+## Upstream project
+
 This repository holds the paper *Practical Quantum Safe Bitcoin*, its implementation and benchmark records, and a Lean
 formalization of its mathematical results. The paper builds two instances of practical quantum safe Bitcoin
 (PQSB): **Legacy PQSB** (PQSB-legacy in the paper), which depends on legacy Bitcoin Script, and **SegWit PQSB**
