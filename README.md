@@ -2,7 +2,7 @@
 
 ## Transaction sizes in the zpoken-dev fork
 
-The opt-in compact SegWit profile spent one vault to one P2WPKH recipient in **3,926 raw bytes (1,043 vB)**. Stock used 4,471 bytes (1,180 vB). With 28 recipients, the compact spend used **4,764 raw bytes (1,881 vB)** and relayed between two Bitcoin Core 32.1 regtest nodes. The same 28 payouts with an ordinary P2WPKH input used 947 vB. Compact signing requires about 11× more expected nonce trials than stock, and independent proof review of its 88-commitment layout remains open.
+The opt-in compact SegWit profile spent one vault to one P2WPKH recipient in **3,926 raw bytes (1,043 vB)**. Stock used 4,471 bytes (1,180 vB). With 28 recipients, the compact spend used **4,764 raw bytes (1,881 vB)** and relayed between two Bitcoin Core 32.1 regtest nodes. The same 28 payouts with an ordinary P2WPKH input used 947 vB. Compact signing requires about 11× more expected nonce trials than stock. Thirty M1 spends took 26.0 seconds at the median and 138.4 seconds at p95. The compact layout now has machine-checked certificates. Independent review remains open. [Validation results and off-chain signature experiment](pqai-btc-everything/implementation-app/docs/compact-release-results.md)
 
 The CLI supports a pre-sign raw-byte budget, multi-recipient payouts and two compact Legacy funding profiles. The benchmark report includes setup commands, signed transactions, the 41-fork comparison and release criteria. [Read the strategy and measurements](pqai-btc-everything/implementation-app/docs/transaction-size-plan.md) · [Inspect the signed vectors](pqai-btc-everything/implementation-app/docs/transaction-size-vectors.json)
 
