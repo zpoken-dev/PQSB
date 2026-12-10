@@ -1883,47 +1883,54 @@ def symJoin (k copies : ℕ) (s : TagLog × List TagItem) : Option (TagLog × Li
 def symLookup (ℓ d : ℕ) (s : TagLog × List TagItem) : Option (TagLog × List TagItem) :=
   (symVar (.num ℓ) s).bind (symFetch (.opening ℓ) true d) |>.bind symDigest
 
-/-- **The pick code of the 113-commitment lock, run on symbolic items**, with the script's 19
-fixed depths. Ends with the 51 `OP_2DROP`s, which must drop pool entries only. -/
-def tag113SymRun : Option (TagLog × List TagItem) := do
-  let s : TagLog × List TagItem := (⟨[], []⟩, tag113InitStack)
+/-- Symbolic execution of the shared eight-position layout. The depth below the commitments
+is fixed at each fetch, so the script builder adds that offset to the initial pool size.
+Cleanup emits one OP_2DROP per pair and an OP_DROP if one commitment remains. -/
+def tagLayoutSymRun (poolSize : ℕ) : Option (TagLog × List TagItem) := do
+  let s : TagLog × List TagItem := (⟨[], []⟩, List.replicate poolSize .pool ++ tag113Witness)
   -- pin 1
-  let s ← symFetch (.num 7) false 143 s
-  let s ← symFetch (.num 2) false 119 s
-  let s ← symFetch (.num 1) false 115 s
+  let s ← symFetch (.num 7) false (poolSize + 30) s
+  let s ← symFetch (.num 2) false (poolSize + 6) s
+  let s ← symFetch (.num 1) false (poolSize + 2) s
   let s ← symJoin 1 3 s
   let s ← symVar (.joined 1) s
-  let s ← symFetch (.tag 1) false 155 s
+  let s ← symFetch (.tag 1) false (poolSize + 42) s
   let s ← symDigest s
   -- positions 1, 2
-  let s ← symLookup 1 115 s
-  let s ← symLookup 2 117 s
+  let s ← symLookup 1 (poolSize + 2) s
+  let s ← symLookup 2 (poolSize + 4) s
   -- pin 2
-  let s ← symFetch (.num 6) false 134 s
-  let s ← symFetch (.num 3) false 120 s
+  let s ← symFetch (.num 6) false (poolSize + 21) s
+  let s ← symFetch (.num 3) false (poolSize + 7) s
   let s ← symJoin 2 2 s
   let s ← symVar (.joined 2) s
-  let s ← symFetch (.tag 2) false 149 s
+  let s ← symFetch (.tag 2) false (poolSize + 36) s
   let s ← symDigest s
   -- position 3
-  let s ← symLookup 3 120 s
+  let s ← symLookup 3 (poolSize + 7) s
   -- pin 3
-  let s ← symFetch (.num 5) false 127 s
-  let s ← symFetch (.num 4) false 123 s
+  let s ← symFetch (.num 5) false (poolSize + 14) s
+  let s ← symFetch (.num 4) false (poolSize + 10) s
   let s ← symJoin 3 2 s
   let s ← symVar (.joined 3) s
-  let s ← symFetch (.tag 3) false 145 s
+  let s ← symFetch (.tag 3) false (poolSize + 32) s
   let s ← symDigest s
   -- positions 4 to 7
-  let s ← symLookup 4 123 s
-  let s ← symLookup 5 125 s
-  let s ← symLookup 6 127 s
-  let s ← symLookup 7 129 s
+  let s ← symLookup 4 (poolSize + 10) s
+  let s ← symLookup 5 (poolSize + 12) s
+  let s ← symLookup 6 (poolSize + 14) s
+  let s ← symLookup 7 (poolSize + 16) s
   -- position 8: its own number first
-  let s ← symFetch (.num 8) false 131 s
-  let s ← symLookup 8 132 s
-  -- 51 OP_2DROP
-  if (s.2.take 102).all (· == .pool) ∧ 102 ≤ s.2.length then some (s.1, s.2.drop 102) else none
+  let s ← symFetch (.num 8) false (poolSize + 18) s
+  let s ← symLookup 8 (poolSize + 19) s
+  let remaining := poolSize - 11
+  if (s.2.take remaining).all (· == .pool) ∧ remaining ≤ s.2.length then
+    some (s.1, s.2.drop remaining)
+  else
+    none
+
+/-- The upstream 113-entry instance, with 51 OP_2DROPs at cleanup. -/
+def tag113SymRun : Option (TagLog × List TagItem) := tagLayoutSymRun 113
 
 /-- The 19 fixed fetches as `(d, t, n, P)`: depth, items above the pool, numbers above the pool,
 pool size. -/
