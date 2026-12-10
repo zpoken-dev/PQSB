@@ -1,0 +1,285 @@
+{
+  "chain": "isolated regtest",
+  "bitcoin_core": "32.1.0",
+  "host": "Apple M1, 8 CPU cores",
+  "solver": "search_armsha_cpu",
+  "sample_count": 30,
+  "baseline_commit": "734bb0414c7eaa385a2c4634d24616facff8ae01",
+  "profile": "compact-88, default full level-80 lengths",
+  "method": "Consecutive fresh vaults. Wall time from entering the spend CLI through writing the signed file, including the independent consensus verifier. Funding, mempool submission and mining excluded. An attempted Metal Legacy benchmark and dependency downloads overlapped part of the run.",
+  "p95_method": "nearest rank, observation 29 of 30",
+  "median_seconds": 25.9851855,
+  "p95_seconds": 138.42196,
+  "samples": [
+    {
+      "txid": "58085480964e210065c13c2eed2ddab2d91984248c3fd5bada67b19bb9d82ce7",
+      "seconds": 138.42196,
+      "raw_bytes": 3927,
+      "vbytes": 1044,
+      "weight": 4173,
+      "block": "1082ad5eb5f0ac93974999f39a1b4ad5689ec4fbcddf9144365e548fb8740dde",
+      "sample": 1
+    },
+    {
+      "txid": "2f1388e417c55672d28463d085150a2bfda6ca3b6c700fce04da895bde794a3c",
+      "seconds": 75.739483,
+      "raw_bytes": 3926,
+      "vbytes": 1043,
+      "weight": 4172,
+      "block": "25e856a1bbc5be3821dee0a0546aedcd829557760f83631726971dd3428cf571",
+      "sample": 2
+    },
+    {
+      "txid": "70b4147e2a487e8131d070806c2aa7d6714445de4c296be596ec482ac662c57b",
+      "seconds": 26.409457,
+      "raw_bytes": 3927,
+      "vbytes": 1044,
+      "weight": 4173,
+      "block": "2c69dc1db91c292055024b8831c3c34b1524f95f0af7014ff2b4727194eb3854",
+      "sample": 3
+    },
+    {
+      "txid": "253c7f7f0e1b4a20585aa5fb8c70938b62f75f31f6b5953a3bd3f0e36989873d",
+      "seconds": 11.246685,
+      "raw_bytes": 3927,
+      "vbytes": 1044,
+      "weight": 4173,
+      "block": "0a2abcad2986827ea593b2f8eb2fed6a878c29d82cfef5a5ac159b2e75f52480",
+      "sample": 4
+    },
+    {
+      "txid": "e91d09ab82eb3ccd3b03e9c35210156f37ba09c2c66a94f092eff176dcfa4b06",
+      "seconds": 58.030319,
+      "raw_bytes": 3926,
+      "vbytes": 1043,
+      "weight": 4172,
+      "block": "2a8dc7b5747c7f7a8c2705c5744da86aca25ac7177aef32163888f5aa8d2b1c5",
+      "sample": 5
+    },
+    {
+      "txid": "65e7359f57979d7caf8bbc4b80b91e9335e574b73fe79f45ef3e07a5b5c21764",
+      "seconds": 25.560914,
+      "raw_bytes": 3926,
+      "vbytes": 1043,
+      "weight": 4172,
+      "block": "587370c917866e026628597be6a2e2c3f8ade160d380e4f60e539aae8dfeb012",
+      "sample": 6
+    },
+    {
+      "txid": "06745933e4cac6dd14f78f49d9e61e12e752195c44b4fd701e38964a38c1cfa8",
+      "seconds": 62.269811,
+      "raw_bytes": 3926,
+      "vbytes": 1043,
+      "weight": 4172,
+      "block": "7e5439377d768b4e6cc89312538fe80f5efd20c64ed9dc6c1f6d357c6688d481",
+      "sample": 7
+    },
+    {
+      "txid": "38e4d47e885ba8e7b105c1ac8bafaee4ce0c3e1277382b7241ad2b274bebdac6",
+      "seconds": 26.42278,
+      "raw_bytes": 3926,
+      "vbytes": 1043,
+      "weight": 4172,
+      "block": "5a6e7bb2535b30db5e62116ada86659f619d8f966dd09752d6a727ee2ef8e889",
+      "sample": 8
+    },
+    {
+      "txid": "d2d8555f587a69b90f983c34a59bec043f27b08276699197af97de35d6f96306",
+      "seconds": 18.950994,
+      "raw_bytes": 3926,
+      "vbytes": 1043,
+      "weight": 4172,
+      "block": "047f34f951aa3cf0fd8a738f24839b6ec24559bcbe340331410406314242d8eb",
+      "sample": 9
+    },
+    {
+      "txid": "ef972ff544c5697e3354245149f5f1a69fa35a9770237f1bf2a296eaf45a2ae4",
+      "seconds": 1.808431,
+      "raw_bytes": 3926,
+      "vbytes": 1043,
+      "weight": 4172,
+      "block": "1378b0ef2df5772efc7a4dd4bf8164b14920ad6bc34f9e6f49367b52037ae9df",
+      "sample": 10
+    },
+    {
+      "txid": "604edc011f3bc0e7d0a4060736953d6ccc2b465d2bbeb8f27e19f91a04a335ba",
+      "seconds": 33.581198,
+      "raw_bytes": 3927,
+      "vbytes": 1044,
+      "weight": 4173,
+      "block": "3fda17c6efedb16b1b61b17b0df996b068ba7e68ff264200dc2659755ec94f23",
+      "sample": 11
+    },
+    {
+      "txid": "3354a7c31d57d6ab27711b8be912b14a3da5ba89ccada66e2c0fbd4e65a99cd0",
+      "seconds": 9.564925,
+      "raw_bytes": 3927,
+      "vbytes": 1044,
+      "weight": 4173,
+      "block": "7f2fb7244a80fd265c6c06324a549a03dd2142c35fbf1778d75814606fe36622",
+      "sample": 12
+    },
+    {
+      "txid": "4920717d662aabe623d28dc434ad4e1f7925bdc1e1f53e027c1cb05732b31087",
+      "seconds": 4.136287,
+      "raw_bytes": 3926,
+      "vbytes": 1043,
+      "weight": 4172,
+      "block": "256b732a9d4eca45526c16f5ffdfe7eedfd5b2cfe0364206277133c491f7932d",
+      "sample": 13
+    },
+    {
+      "txid": "b119f288df3a13f84e71fdf4f3be1d44d526272fd1edb6e67209da1211b0bfbf",
+      "seconds": 3.464472,
+      "raw_bytes": 3926,
+      "vbytes": 1043,
+      "weight": 4172,
+      "block": "39b6e9c5704d62ea8b788c1461404fbc61a6a6935b3b71fc3525b6a62d88cea2",
+      "sample": 14
+    },
+    {
+      "txid": "a0e0cb7eec3916d2536074748c2395934aa69cdb85a5955313362b3c64fbb8c8",
+      "seconds": 48.856676,
+      "raw_bytes": 3926,
+      "vbytes": 1043,
+      "weight": 4172,
+      "block": "04bb756c2e9663626ae21af2b29e5f5f6c28892e58b1c5b99a18ef9de181852a",
+      "sample": 15
+    },
+    {
+      "txid": "3c1cfbd409cfb17e50f126bb68e7b8aa1a1323473ab46c18f0a3002d198b44fb",
+      "seconds": 4.006717,
+      "raw_bytes": 3926,
+      "vbytes": 1043,
+      "weight": 4172,
+      "block": "0a3053fd7a6f6213ac4d016bd44da272bcde4db2907d3c105f3d9b07859a9245",
+      "sample": 16
+    },
+    {
+      "txid": "9a72087bdd0bbdac0beae3bf6644467d840bc9a6f5b856d498aa3ac0229d6804",
+      "seconds": 66.470306,
+      "raw_bytes": 3926,
+      "vbytes": 1043,
+      "weight": 4172,
+      "block": "10d5368e4e1b499827a6cc37bbcee4c9c61e52859e27ff72e789b3e0e164917b",
+      "sample": 17
+    },
+    {
+      "txid": "6a7fcbeda0f5117de1b4602164356e718c70fa4debeb2bd71d19573ed69e5809",
+      "seconds": 67.988294,
+      "raw_bytes": 3927,
+      "vbytes": 1044,
+      "weight": 4173,
+      "block": "11ac7cebf932622d4231bc2b9637c39064319d106d21156c058f611c51c96b79",
+      "sample": 18
+    },
+    {
+      "txid": "04a4383fcbbf1026873743c3424471d3c4cdcac59fc7177bb848fc5b4923d6aa",
+      "seconds": 42.992304,
+      "raw_bytes": 3926,
+      "vbytes": 1043,
+      "weight": 4172,
+      "block": "5fcd15456a70dd3c91f63efd039b75e5d54487e043e00ae7a6fe7c37f6efeccc",
+      "sample": 19
+    },
+    {
+      "txid": "b2b5253ddead4804075b7c080603faef93b6d59da5180c6a54e9163ee8a21abc",
+      "seconds": 11.801531,
+      "raw_bytes": 3927,
+      "vbytes": 1044,
+      "weight": 4173,
+      "block": "06451c051f8d3bdf4a19db5fa817f05bf8961115cd8e3bae6641a742bfe40bad",
+      "sample": 20
+    },
+    {
+      "txid": "7d922136047269e52d686571965b2a9705745e67618dc637a29ec8df7fa6b8af",
+      "seconds": 170.175018,
+      "raw_bytes": 3927,
+      "vbytes": 1044,
+      "weight": 4173,
+      "block": "10d7404f45482d75882ca2fc60465ca55c098e906fe1497e8f53e9eaa8e80d4a",
+      "sample": 21
+    },
+    {
+      "txid": "51833dfa38a332ab92e03cb3cfe7dd91b37b228c42b9d5c61059b083a83ba10c",
+      "seconds": 61.669637,
+      "raw_bytes": 3927,
+      "vbytes": 1044,
+      "weight": 4173,
+      "block": "73058e0593efdb52168cb9996d1893c4fc8febb4cd7f2940a130a839ad663585",
+      "sample": 22
+    },
+    {
+      "txid": "35594b3bc6a24baad1016e3a6f1a4c7debc2b490cb62494d99c4bd3a0b2c2cef",
+      "seconds": 20.98585,
+      "raw_bytes": 3926,
+      "vbytes": 1043,
+      "weight": 4172,
+      "block": "45fb65d8aa42f16c78cfa76077943e6d68a77b6865656980764ca441237b71d8",
+      "sample": 23
+    },
+    {
+      "txid": "f9732bcec337d35debdaa9c3d5020a1d409c81c46a0ed18d6f329c6ec9466a71",
+      "seconds": 109.173604,
+      "raw_bytes": 3927,
+      "vbytes": 1044,
+      "weight": 4173,
+      "block": "1a029b3c4090d84026f1b6f514cc6af21ee16909600d837cd4af62ccf50b91fb",
+      "sample": 24
+    },
+    {
+      "txid": "30021bd98cfe5c68fea8d743b7e55103d2b2126c8a8a6671be66347acc2406f8",
+      "seconds": 7.106838,
+      "raw_bytes": 3926,
+      "vbytes": 1043,
+      "weight": 4172,
+      "block": "6f55e9bcbf73de044e3813a9160034a9d174d29bfaa890ed765b3f9eb274dadc",
+      "sample": 25
+    },
+    {
+      "txid": "4a0139a621807cb9360c5916721707d11163eb6c8c69806435cf1777c9f8b78f",
+      "seconds": 12.725701,
+      "raw_bytes": 3926,
+      "vbytes": 1043,
+      "weight": 4172,
+      "block": "416fff0c79349935a30a1818dc098f4127bb2b177a7edff9efa4acabd626fce7",
+      "sample": 26
+    },
+    {
+      "txid": "7d92c4294f118d287ed445b0d3c0413b8cd92e1dd198cf25e7c0cb5b5688df7a",
+      "seconds": 2.793635,
+      "raw_bytes": 3926,
+      "vbytes": 1043,
+      "weight": 4172,
+      "block": "6e5b909087fe4e5603a17392fa96e4f090e3100421dde80b8aaf64fad8ab5ac7",
+      "sample": 27
+    },
+    {
+      "txid": "7fa5324c1b2e6f7df4138a004cba9eaa03c3c682e1712f15a4f77d192d086443",
+      "seconds": 9.095894,
+      "raw_bytes": 3926,
+      "vbytes": 1043,
+      "weight": 4172,
+      "block": "571ec11be1744dc3b4f7ab3e51b9d1e4211f409f9a175ba3a3ac9f164906fb98",
+      "sample": 28
+    },
+    {
+      "txid": "b2bedd560f443ba2e408038b859ae0c5e6b37400aeb0e880126da7b1643c0178",
+      "seconds": 25.522712,
+      "raw_bytes": 3927,
+      "vbytes": 1044,
+      "weight": 4173,
+      "block": "4f20a8236388b06cd11209578e1da4e310ff677d0873a181f2b88eeb7482ee65",
+      "sample": 29
+    },
+    {
+      "txid": "936f4beff80bec0062ba538420012d1d8683368bb31c8f1f9c19c3aa95be6356",
+      "seconds": 61.506199,
+      "raw_bytes": 3926,
+      "vbytes": 1043,
+      "weight": 4172,
+      "block": "181aa2c216e14075634167b239e0ff1fa17ad6eb8fd573fb382d062027a9ed88",
+      "sample": 30
+    }
+  ]
+}
